@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { loadVault, saveVault } from "../utils/storage";
 import { encryptVault, decryptVault } from "../utils/CryptoService";
 import { verifyVault, writeVaultHash } from "../utils/web3Service";
+import createMetaMaskProvider from 'metamask-extension-provider';
 import Toast from './Toast';
 
 export default function Login({ onUnlock }) {
@@ -13,6 +14,7 @@ export default function Login({ onUnlock }) {
   const [processing, setProcessing] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [toastType, setToastType] = useState("error"); // Add toast type state
+  const [walletStatus, setWalletStatus] = useState("checking"); // "checking" | "metamask" | "other" | "none"
 
   const showToast = (msg, type = "error") => { // Accept type parameter
     setToastMessage(msg);
@@ -34,6 +36,25 @@ export default function Login({ onUnlock }) {
       }
     }
     init();
+  }, []);
+
+  // Check if wallet is installed (NOT connecting - just checking presence)
+  useEffect(() => {
+    function checkWallet() {
+      try {
+        // Just check if MetaMask is installed, don't connect
+        // This avoids interfering with the MetaMask popup during transactions
+        const provider = createMetaMaskProvider();
+        if (provider) {
+          setWalletStatus("metamask");
+        } else {
+          setWalletStatus("none");
+        }
+      } catch (e) {
+        setWalletStatus("none");
+      }
+    }
+    checkWallet();
   }, []);
 
   const handleCreateVault = async () => {
@@ -113,7 +134,7 @@ export default function Login({ onUnlock }) {
   return (
     <div style={styles.container}>
       <style>{keyframes}</style>
-      
+
       <div style={styles.bgEffects}>
         <div style={styles.colorBlur}></div>
       </div>
@@ -121,7 +142,15 @@ export default function Login({ onUnlock }) {
       <div style={styles.content}>
         <h1 style={styles.title}>{vaultExists ? "Welcome back!" : "New Vault"}</h1>
         <p style={styles.status}>{status}</p>
-        
+
+        {/* WALLET BANNER */}
+        <div style={styles.walletBanner(walletStatus)}>
+          {walletStatus === "checking" && "Checking wallet..."}
+          {walletStatus === "metamask" && "🦊 MetaMask detected"}
+          {walletStatus === "other" && "🌐 Web3 wallet detected"}
+          {walletStatus === "none" && "⚠️ No wallet detected"}
+        </div>
+
         <div style={styles.inputWrapper}>
           <input
             type={showPassword ? "text" : "password"}
@@ -137,7 +166,7 @@ export default function Login({ onUnlock }) {
             onClick={() => setShowPassword(!showPassword)}
             style={styles.eyeButton}
           >
-            {showPassword ? '☁️' : '✨'}
+            {showPassword ? <img src="hidepassword.png" alt="hide password" style={{ width: '34px', height: '34px', verticalAlign: 'middle' }} /> : <img src="showpassword.png" alt="show password" style={{ width: '34px', height: '34px', verticalAlign: 'middle' }} />}
           </button>
         </div>
 
@@ -145,7 +174,7 @@ export default function Login({ onUnlock }) {
           <div style={{
             ...styles.strengthFill,
             width: `${Math.min((password.length / 8) * 100, 100)}%`,
-            background: password.length >= 8 ? '#10b981' : '#334155'
+            background: password.length >= 8 ? '#00d4ff' : '#2a3548'
           }}></div>
         </div>
 
@@ -158,21 +187,28 @@ export default function Login({ onUnlock }) {
             cursor: (processing || password.length < 8) ? 'default' : 'pointer'
           }}
         >
-          {processing ? "please wait..." : vaultExists ? "unlock" : "create"}
+          {processing ? "please wait..." : vaultExists
+            ? (password.length >= 8 ? "unlock 🔓" : "locked 🔐")
+            : password.length === 0 ? "create"
+              : password.length < 4 ? "too short"
+                : password.length < 8 ? "almost there"
+                  : "let's create 👍"}
         </button>
 
-        {!processing && (
-          <button
-            onClick={() => {
-              setVaultExists((prev) => !prev);
-              setStatus(!vaultExists ? "Unlock your Vault" : "Create Master Password");
-              setPassword("");
-            }}
-            style={styles.toggleButton}
-          >
-            {vaultExists ? "switch to create" : "already have one?"}
-          </button>
-        )}
+        <button
+          onClick={() => {
+            setVaultExists((prev) => !prev);
+            setStatus(!vaultExists ? "Unlock your Vault" : "Create Master Password");
+            setPassword("");
+          }}
+          style={{
+            ...styles.toggleButton,
+            visibility: processing ? 'hidden' : 'visible'
+          }}
+          disabled={processing}
+        >
+          {vaultExists ? "switch to create" : "already have one?"}
+        </button>
       </div>
 
       {toastMessage && <Toast message={toastMessage} type={toastType} />}
@@ -198,7 +234,7 @@ const styles = {
   container: {
     width: '100vh',
     height: '100%',
-    backgroundColor: '#0f172a',
+    backgroundColor: '#0a0f1a',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -220,7 +256,7 @@ const styles = {
     transform: 'translateX(-50%)',
     width: '300px',
     height: '300px',
-    backgroundColor: '#10b981',
+    backgroundColor: '#00d4ff',
     borderRadius: '50%',
     filter: 'blur(80px)',
     opacity: 0.15,
@@ -239,7 +275,7 @@ const styles = {
     fontSize: '32px',
     fontWeight: '700',
     margin: 0,
-    color: '#e2e8f0',
+    color: '#f8fafc',
     letterSpacing: '-0.02em'
   },
   status: {
@@ -256,10 +292,10 @@ const styles = {
   input: {
     width: '100%',
     padding: '12px 16px',
-    backgroundColor: '#1e293b',
+    backgroundColor: '#151d2e',
     borderRadius: '16px',
-    color: '#e2e8f0',
-    border: '1px solid #334155',
+    color: '#f8fafc',
+    border: '1px solid #2a3548',
     outline: 'none',
     fontSize: '14px',
     boxSizing: 'border-box',
@@ -280,7 +316,7 @@ const styles = {
     height: '4px',
     width: '100%',
     maxWidth: '200px',
-    backgroundColor: '#1e293b',
+    backgroundColor: '#151d2e',
     borderRadius: '10px',
     overflow: 'hidden'
   },
@@ -292,13 +328,13 @@ const styles = {
     width: '100%',
     maxWidth: '280px',
     padding: '14px',
-    background: '#10b981',
+    background: '#00d4ff',
     borderRadius: '16px',
     border: 'none',
-    color: '#ffffff',
+    color: '#0a0f1a',
     fontSize: '15px',
     fontWeight: '600',
-    boxShadow: '0 4px 16px rgba(16, 185, 129, 0.3)',
+    boxShadow: '0 4px 16px rgba(0, 212, 255, 0.3)',
     transition: 'all 0.3s ease'
   },
   toggleButton: {
@@ -313,9 +349,30 @@ const styles = {
   spinner: {
     width: '24px',
     height: '24px',
-    border: '3px solid #1e293b',
-    borderTop: '3px solid #10b981',
+    border: '3px solid #151d2e',
+    borderTop: '3px solid #00d4ff',
     borderRadius: '50%',
     animation: 'spin 0.8s linear infinite'
-  }
+  },
+  walletBanner: (status) => ({
+    padding: '8px 16px',
+    borderRadius: '8px',
+    fontSize: '13px',
+    fontWeight: '500',
+    textAlign: 'center',
+    marginBottom: '12px',
+    backgroundColor: status === 'metamask' ? 'rgba(255, 165, 0, 0.15)' :
+      status === 'other' ? 'rgba(0, 212, 255, 0.15)' :
+        status === 'none' ? 'rgba(239, 68, 68, 0.15)' :
+          'rgba(148, 163, 184, 0.15)',
+    color: status === 'metamask' ? '#f59e0b' :
+      status === 'other' ? '#00d4ff' :
+        status === 'none' ? '#ef4444' :
+          '#94a3b8',
+    border: `1px solid ${status === 'metamask' ? 'rgba(255, 165, 0, 0.3)' :
+      status === 'other' ? 'rgba(0, 212, 255, 0.3)' :
+        status === 'none' ? 'rgba(239, 68, 68, 0.3)' :
+          'rgba(148, 163, 184, 0.3)'
+      }`
+  })
 };

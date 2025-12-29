@@ -39,18 +39,24 @@ gulp.task('build', function (done) {
 // });
 
 gulp.task('copy-manifest', function () {
+  // Copy icons folder
+  gulp.src('./public/icons/**/*')
+    .pipe(gulp.dest(config.root + '/icons'));
+
   return gulp.src(
     [
       './manifest.json',
       './popup.html',
       './background.js',
       './contextScript.js',
-      './logo192.png'
-      ,'./logo.jpeg'
+      './logo192.png',
+      './logo.jpeg',
+      './src/components/showpassword.png',
+      './src/components/hidepassword.png'
     ],
     { allowEmpty: true }
   )
-  .pipe(gulp.dest(config.root));
+    .pipe(gulp.dest(config.root));
 });
 
 // gulp.task('copy-contentScript', function (done) {

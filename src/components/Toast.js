@@ -5,23 +5,23 @@ export default function Toast({ message, type = 'error' }) {
 
   const styles = {
     error: {
-      gradient: 'linear-gradient(135deg, #dc2626, #991b1b)',
-      glow: 'rgba(220, 38, 38, 0.4)',
+      gradient: 'linear-gradient(135deg, #ef4444, #dc2626)',
+      glow: 'rgba(239, 68, 68, 0.4)',
       icon: '✕'
     },
     success: {
-      gradient: 'linear-gradient(135deg, #16a34a, #15803d)',
-      glow: 'rgba(22, 163, 74, 0.4)',
+      gradient: 'linear-gradient(135deg, #2ecc71, #27ae60)',
+      glow: 'rgba(46, 204, 113, 0.4)',
       icon: '✓'
     },
     warning: {
-      gradient: 'linear-gradient(135deg, #ca8a04, #a16207)',
-      glow: 'rgba(202, 138, 4, 0.4)',
+      gradient: 'linear-gradient(135deg, #f59e0b, #d97706)',
+      glow: 'rgba(245, 158, 11, 0.4)',
       icon: '⚠'
     },
     info: {
-      gradient: 'linear-gradient(135deg, #2563eb, #1d4ed8)',
-      glow: 'rgba(37, 99, 235, 0.4)',
+      gradient: 'linear-gradient(135deg, #8b5cf6, #7c3aed)',
+      glow: 'rgba(139, 92, 246, 0.4)',
       icon: 'ℹ'
     }
   };
@@ -39,7 +39,7 @@ export default function Toast({ message, type = 'error' }) {
           background: currentStyle.gradient,
           boxShadow: `0 0 30px ${currentStyle.glow}`
         }}></div>
-        
+
         {/* Main content */}
         <div style={{
           ...contentStyle,
@@ -49,11 +49,11 @@ export default function Toast({ message, type = 'error' }) {
           <div style={iconWrapperStyle}>
             <span style={iconStyle}>{currentStyle.icon}</span>
           </div>
-          
+
           {/* Message */}
           <span style={messageStyle}>{message}</span>
         </div>
-        
+
         {/* Circuit lines decoration */}
         <div style={circuitLeftStyle}></div>
         <div style={circuitRightStyle}></div>
@@ -107,30 +107,29 @@ const contentStyle = {
   position: 'relative',
   display: 'flex',
   alignItems: 'center',
-  gap: '10px',
-  padding: '12px 16px',
+  gap: '8px',
+  padding: '10px 12px',
   borderRadius: '8px',
   color: 'white',
-  fontSize: '14px',
+  fontSize: '13px',
   boxShadow: '0 10px 30px rgba(0, 0, 0, 0.5)',
   border: '1px solid rgba(255, 255, 255, 0.2)',
-  minWidth: '280px',
-  maxWidth: '350px'
+  maxWidth: '260px'
 };
 
 const iconWrapperStyle = {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  width: '24px',
-  height: '24px',
+  width: '20px',
+  height: '20px',
   borderRadius: '50%',
   backgroundColor: 'rgba(255, 255, 255, 0.2)',
   flexShrink: 0
 };
 
 const iconStyle = {
-  fontSize: '16px',
+  fontSize: '14px',
   fontWeight: 'bold'
 };
 
